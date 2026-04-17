@@ -1,0 +1,89 @@
+import boto3
+import botocore.exceptions
+from datetime import datetime, timezone
+import json
+import logging
+from dotenv import load_dotenv
+import os
+
+load_dotenv()
+
+logger = logging.getLogger(__name__)
+
+
+class S3Client:
+    def __init__(self, region_name, access_key, secret_key, bucket_name=None):
+        self.s3 = boto3.client(
+            's3',
+            region_name=region_name,
+            aws_access_key_id=access_key,
+            aws_secret_access_key=secret_key
+        )
+        self.bucket_name = bucket_name
+
+    def upload_file(self, data, object_name, page=1, ds=None):
+        if ds is None:
+            ds = datetime.now(timezone.utc)
+
+        key = (
+            f"{object_name}/"
+            f"year={ds.strftime('%Y')}/"
+            f"month={ds.strftime('%m')}/"
+            f"day={ds.strftime('%d')}/"
+            f"page={page}/"
+            f"{ds.strftime('%H%M')}.json"
+        )
+
+        raw_data = {
+            "fetched_at": ds.isoformat(),
+            "page": page,
+            "data": data
+        }
+        body = json.dumps(raw_data, ensure_ascii=False).encode('utf-8')
+
+        try:
+            self.s3.put_object(
+                Bucket=self.bucket_name,
+                Key=key,
+                Body=body,
+                ContentType='application/json'
+            )
+            logger.info("Uploaded to s3://%s/%s", self.bucket_name, key)
+        except (botocore.exceptions.BotoCoreError, botocore.exceptions.ClientError) as e:
+            logger.error("S3 upload failed for key %s: %s",
+                         key, e, exc_info=True)
+            raise RuntimeError(f"S3 upload failed: {e}")
+
+    def extract_from_s3(self, key):
+        try:
+            obj = self.s3.get_object(Bucket=self.bucket_name, Key=key)
+            return json.loads(obj["Body"].read().decode("utf-8"))
+        except (botocore.exceptions.BotoCoreError, botocore.exceptions.ClientError) as e:
+            logger.error("S3 read failed for key %s: %s",
+                         key, e, exc_info=True)
+            raise RuntimeError(f"S3 read failed: {e}")
+
+    def get_latest_key(self, prefix):
+        """Returns the most recently modified key under the given prefix, or None if not found."""
+        paginator = self.s3.get_paginator("list_objects_v2")
+        pages = paginator.paginate(Bucket=self.bucket_name, Prefix=prefix)
+        latest = None
+        for page in pages:
+            for obj in page.get("Contents", []):
+                if latest is None or obj["LastModified"] > latest["LastModified"]:
+                    latest = obj
+        return latest["Key"] if latest else None
+
+    def get_latest_data(self, prefix):
+        key = self.get_latest_key(prefix)
+        if not key:
+            raise ValueError(f"No S3 objects found for prefix: {prefix}")
+        return self.extract_from_s3(key)
+
+
+s3_client = S3Client(
+    region_name=os.getenv("AWS_REGION"),
+    access_key=os.getenv("AWS_ACCESS_KEY_ID"),
+    secret_key=os.getenv("AWS_SECRET_ACCESS_KEY"),
+    bucket_name=os.getenv("S3_BUCKET_NAME")
+)

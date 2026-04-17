@@ -1,0 +1,15 @@
+[project]
+name = "crypto-analyzer"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "boto3>=1.42.89",
+    "python-dotenv>=1.2.2",
+    "requests>=2.33.1",
+    "snowflake-connector-python>=4.4.0",
+    "tenacity>=9.1.4",
+]
+[tool.uv]
+package = true
