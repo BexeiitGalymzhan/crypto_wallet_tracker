@@ -1,0 +1,9 @@
+version: 2
+
+sources:
+  - name: bronze
+    database: crypto_analytics
+    schema: bronze
+    tables:
+      - name: market_data_raw
+      - name: wallet_data_raw

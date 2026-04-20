@@ -53,12 +53,12 @@ def fetch_market_data(page=1, per_page=100, vs_currency="usd"):
         raise
 
 
-def extract_market_data(page=1, per_page=100, vs_currency="usd", ds=None):
+def run_market_ingestion(page=1, per_page=100, vs_currency="usd", ds=None):
     try:
         data = fetch_market_data(
             page=page, per_page=per_page, vs_currency=vs_currency)
         s3_client.upload_file(
-            data, object_name="market_data", page=page, ds=ds)
+            data, object_name="market_data", ds=ds, page=page)
 
         logger.info("Data extracted and saved to S3 successfully.")
     except CoinGeckoTemporaryError as e:
@@ -68,4 +68,4 @@ def extract_market_data(page=1, per_page=100, vs_currency="usd", ds=None):
         raise RuntimeError(f"Unexpected error: {e}")
 
 
-extract_market_data(page=1, per_page=100, vs_currency="usd")
+run_market_ingestion(page=1)

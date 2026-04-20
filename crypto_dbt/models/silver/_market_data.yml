@@ -1,0 +1,73 @@
+models:
+  - name: market_data
+    description: >
+      Silver layer market data model. Flattens raw CoinGecko market JSON from
+      the bronze layer into a structured table with one row per coin per
+      fetch timestamp. Incrementally loaded using fetched_at as the
+      watermark.
+
+    columns:
+      - name: coin_id
+        description: CoinGecko coin identifier (e.g. bitcoin, ethereum)
+        data_tests:
+          - not_null
+
+      - name: fetched_at
+        description: Timestamp of when the market snapshot was fetched from CoinGecko
+        data_tests:
+          - not_null
+
+      - name: symbol
+        description: Market symbol (e.g. btc, eth)
+        data_tests:
+          - not_null
+
+      - name: name
+        description: Full name of the cryptocurrency (e.g. Bitcoin, Ethereum)
+        data_tests:
+          - not_null
+
+      - name: market_cap_rank
+        description: Global market cap rank of the coin at time of fetch
+
+      - name: current_price
+        description: Current price in USD at time of fetch
+        data_tests:
+          - not_null
+
+      - name: market_cap
+        description: Total market capitalization in USD
+
+      - name: total_volume
+        description: Total trading volume in USD over the last 24 hours
+
+      - name: high_24h
+        description: Highest price in USD over the last 24 hours
+
+      - name: low_24h
+        description: Lowest price in USD over the last 24 hours
+
+      - name: price_change_24h
+        description: Absolute price change in USD over the last 24 hours
+
+      - name: price_change_pct_24h
+        description: Percentage price change over the last 24 hours
+
+      - name: market_cap_change_24h
+        description: Absolute market cap change in USD over the last 24 hours
+
+      - name: market_cap_change_pct_24h
+        description: Percentage market cap change over the last 24 hours
+
+      - name: circulating_supply
+        description: Number of coins currently in circulation
+
+      - name: max_supply
+        description: Maximum number of coins that will ever exist. Null for coins with no hard cap.
+
+      - name: last_updated
+        description: Timestamp of when CoinGecko last updated this coin's data
+
+    data_tests:
+      - unique:
+          column_name: "coin_id || '-' || fetched_at"

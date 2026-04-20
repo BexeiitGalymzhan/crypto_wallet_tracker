@@ -1,0 +1,29 @@
+models:
+  - name: wallet_data
+    description: >
+      Silver layer wallet model. Flattens raw Binance wallet JSON from the
+      bronze layer into a structured table with one row per asset.
+      Incrementally loaded, keeping only the latest balance per asset.
+
+    columns:
+      - name: asset
+        description: Binance asset identifier (e.g. BTC, ETH, USDT)
+        data_tests:
+          - unique
+          - not_null
+
+      - name: fetched_at
+        description: Timestamp of when the wallet snapshot was fetched from Binance
+        data_tests:
+          - not_null
+
+      - name: free
+        description: Available (unlocked) balance of the asset
+
+      - name: locked
+        description: Balance currently locked in open orders
+
+      - name: total
+        description: Total balance of the asset (free + locked)
+        data_tests:
+          - not_null

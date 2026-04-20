@@ -21,24 +21,40 @@ class S3Client:
         )
         self.bucket_name = bucket_name
 
-    def upload_file(self, data, object_name, page=1, ds=None):
+    def upload_file(self, data, object_name, ds=None, **kwargs):
         if ds is None:
             ds = datetime.now(timezone.utc)
 
-        key = (
-            f"{object_name}/"
-            f"year={ds.strftime('%Y')}/"
-            f"month={ds.strftime('%m')}/"
-            f"day={ds.strftime('%d')}/"
-            f"page={page}/"
-            f"{ds.strftime('%H%M')}.json"
-        )
+        if object_name == "market_data":
+            page = kwargs.get("page", 1)
+            key = (
+                f"{object_name}/"
+                f"year={ds.strftime('%Y')}/"
+                f"month={ds.strftime('%m')}/"
+                f"day={ds.strftime('%d')}/"
+                f"page={page}/"
+                f"{ds.strftime('%H%M')}.json"
+            )
+            raw_data = {
+                "fetched_at": ds.isoformat(),
+                "page": page,
+                "data": data
+            }
+        elif object_name == "wallet_data":
+            key = (
+                f"{object_name}/"
+                f"year={ds.strftime('%Y')}/"
+                f"month={ds.strftime('%m')}/"
+                f"day={ds.strftime('%d')}/"
+                f"{ds.strftime('%H%M')}.json"
+            )
+            raw_data = {
+                "fetched_at": ds.isoformat(),
+                "data": data
+            }
+        else:
+            raise ValueError(f"Unknown object_name: '{object_name}'")
 
-        raw_data = {
-            "fetched_at": ds.isoformat(),
-            "page": page,
-            "data": data
-        }
         body = json.dumps(raw_data, ensure_ascii=False).encode('utf-8')
 
         try:

@@ -1,0 +1,43 @@
+models:
+  - name: wallet_snapshot
+    description: >
+      Current wallet snapshot showing holdings with latest market prices.
+      Joins wallet balances with latest market prices to calculate
+      current USD value and 24h PnL per asset.
+    columns:
+      - name: asset
+        description: Binance asset identifier (e.g. BTC, ETH)
+        data_tests:
+          - unique
+          - not_null
+
+      - name: amount_held
+        description: Total balance of the asset (free + locked)
+        data_tests:
+          - not_null
+
+      - name: symbol
+        description: Market symbol from CoinGecko (e.g. btc, eth)
+
+      - name: name
+        description: Full name of the cryptocurrency (e.g. Bitcoin, Ethereum)
+
+      - name: current_price
+        description: Latest price in USD from CoinGecko
+
+      - name: market_cap_rank
+        description: Global market cap rank of the asset
+
+      - name: current_value_usd
+        description: Current USD value of holdings (amount_held * current_price)
+        data_tests:
+          - not_null
+
+      - name: price_change_pct_24h
+        description: Percentage price change in the last 24 hours
+
+      - name: pnl_24h_usd
+        description: USD profit or loss in the last 24 hours based on current holdings
+
+      - name: price_as_of
+        description: Timestamp of when the price data was fetched
