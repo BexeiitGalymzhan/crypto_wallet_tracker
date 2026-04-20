@@ -1,4 +1,4 @@
-{{ config(materialized='incremental', unique_key=['coin_id', 'date']) }}
+{{ config(materialized='incremental', unique_key=['coin_id', 'date'], tags="daily" )}}
 
 WITH daily_windows AS (
     SELECT

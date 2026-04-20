@@ -1,5 +1,6 @@
 models:
   - name: market_data
+    tags: silver
     description: >
       Silver layer market data model. Flattens raw CoinGecko market JSON from
       the bronze layer into a structured table with one row per coin per

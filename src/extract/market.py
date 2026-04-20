@@ -2,7 +2,7 @@ import requests
 import logging
 from tenacity import before_sleep_log, retry, stop_after_attempt, wait_exponential, retry_if_exception_type
 from dotenv import load_dotenv
-from storage.s3_client import s3_client
+from src.storage.s3_client import s3_client
 import os
 
 load_dotenv()
@@ -66,6 +66,3 @@ def run_market_ingestion(page=1, per_page=100, vs_currency="usd", ds=None):
 
     except Exception as e:
         raise RuntimeError(f"Unexpected error: {e}")
-
-
-run_market_ingestion(page=1)

@@ -1,7 +1,7 @@
 import snowflake.connector
 import logging
 from datetime import datetime, timezone
-from storage.snowflake_client import get_snowflake_connection
+from src.storage.snowflake_client import get_snowflake_connection
 
 logger = logging.getLogger(__name__)
 
@@ -48,6 +48,3 @@ def load_wallet_data(ds=None):
             cursor.close()
         if conn:
             conn.close()
-
-
-load_wallet_data()

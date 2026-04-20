@@ -5,7 +5,7 @@ import hashlib
 import logging
 from tenacity import before_sleep_log, retry, stop_after_attempt, wait_exponential, retry_if_exception_type
 from dotenv import load_dotenv
-from storage.s3_client import s3_client
+from src.storage.s3_client import s3_client
 import os
 
 load_dotenv()
@@ -79,6 +79,3 @@ def run_wallet_ingestion(ds=None):
 
     except Exception as e:
         raise RuntimeError(f"Unexpected error: {e}")
-
-
-run_wallet_ingestion()
